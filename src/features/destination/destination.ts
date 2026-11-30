@@ -8,6 +8,11 @@ export interface SpacesResult {
 }
 
 
+let spacesRequest:
+  Promise<SpacesResult> | null =
+    null;
+
+
 export interface ProjectsResult {
   success: boolean;
   projects: string[];
@@ -29,7 +34,26 @@ export interface CollectionsResult {
 
 
 export async function getSpaces(): Promise<SpacesResult> {
-  return invoke<SpacesResult>("get_spaces");
+  if (!spacesRequest) {
+    spacesRequest =
+      invoke<SpacesResult>(
+        "get_spaces",
+      ).then(
+        (result) => {
+          if (!result.success) {
+            spacesRequest = null;
+          }
+
+          return result;
+        },
+        (error) => {
+          spacesRequest = null;
+          throw error;
+        },
+      );
+  }
+
+  return spacesRequest;
 }
 
 

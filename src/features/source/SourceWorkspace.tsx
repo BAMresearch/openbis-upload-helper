@@ -66,22 +66,35 @@ export function SourceWorkspace({
       return;
     }
 
-    const combinedPaths =
-      uniquePaths([
-        ...rootPaths,
-        ...newPaths,
-      ]);
+    const pathsToAdd =
+      uniquePaths(newPaths)
+        .filter(
+          (path) =>
+            !rootPaths.includes(path),
+        );
+
+    if (pathsToAdd.length === 0) {
+      return;
+    }
 
     setLoading(true);
     setError(null);
 
     try {
       const scanned =
-        await scanSources(combinedPaths);
+        await scanSources(
+          pathsToAdd,
+        );
 
       onChange(
-        scanned,
-        combinedPaths,
+        [
+          ...nodes,
+          ...scanned,
+        ],
+        [
+          ...rootPaths,
+          ...pathsToAdd,
+        ],
       );
     } catch (error) {
       setError(

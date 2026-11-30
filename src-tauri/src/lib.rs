@@ -46,7 +46,7 @@ use std::sync::{
     Arc,
     Mutex,
 };
-
+use std::collections::HashMap;
 
 #[cfg(not(debug_assertions))]
 use tauri_plugin_shell::{
@@ -67,6 +67,7 @@ struct PythonLoginResult {
     success: bool,
     username: Option<String>,
     token: Option<String>,
+    spaces: Vec<String>,
     error: Option<String>,
 }
 
@@ -82,6 +83,20 @@ struct LoginResult {
 struct AuthState {
     server_url: String,
     token: String,
+
+    #[serde(skip)]
+    spaces: Option<Vec<String>>,
+
+    #[serde(skip)]
+    projects:
+        HashMap<String, Vec<String>>,
+
+    #[serde(skip)]
+    collections:
+        HashMap<
+            (String, String),
+            Vec<CollectionOption>,
+        >,
 }
 
 struct ProcessingState {
@@ -92,6 +107,8 @@ struct ProcessingState {
 
 struct AppState {
     auth: Mutex<Option<AuthState>>,
+    metadata:
+        Mutex<Option<backend::MetadataBackend>>,
     processing: Arc<Mutex<ProcessingState>>,
 }
 
@@ -102,13 +119,6 @@ struct SpacesResult {
     error: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
-struct ProjectsRequest {
-    server_url: String,
-    token: String,
-    space: String,
-}
-
 #[derive(Debug, Deserialize, Serialize)]
 struct ProjectsResult {
     success: bool,
@@ -116,15 +126,7 @@ struct ProjectsResult {
     error: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
-struct CollectionsRequest {
-    server_url: String,
-    token: String,
-    space: String,
-    project: String,
-}
-
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 struct CollectionOption {
     code: String,
     label: String,
@@ -278,7 +280,9 @@ fn run_processing_command(
             executable,
         );
 
-    child.arg("process");
+    child
+        .arg("process")
+        .env("OUH_TIMING", "1");
 
     let mut child = child
         .env("PYTHONUNBUFFERED", "1")
@@ -413,6 +417,11 @@ fn run_processing_command(
                             .unwrap_or(false);
 
                     if cancelled {
+                        continue;
+                    }
+
+                    if line.starts_with("[timing]") {
+                        eprintln!("{line}");
                         continue;
                     }
 
@@ -973,6 +982,10 @@ fn run_processing_command(
                             continue;
                         }
 
+                        if line.starts_with("[timing]") {
+                            eprintln!("{line}");
+                            continue;
+                        }
 
                         let event =
                             ProcessingEvent {
@@ -1157,7 +1170,7 @@ async fn login(
 
 
     let payload =
-        serde_json::to_string(
+        serde_json::to_value(
             &request,
         )
         .map_err(
@@ -1170,16 +1183,22 @@ async fn login(
      * performs network requests. Run the blocking
      * Python process away from the Tauri UI thread.
      */
+
     let backend_app =
         app.clone();
 
     let output =
         tauri::async_runtime::spawn_blocking(
             move || {
-                backend::run(
+                let state =
+                    backend_app
+                        .state::<AppState>();
+
+                run_metadata_request(
                     &backend_app,
+                    &state,
                     "login",
-                    &payload,
+                    payload,
                 )
             },
         )
@@ -1199,11 +1218,10 @@ async fn login(
             )
         })?;
 
-
     let python_result =
-        serde_json::from_slice::<
+        serde_json::from_value::<
             PythonLoginResult,
-        >(&output)
+        >(output)
         .map_err(|error| {
             format!(
                 "Invalid response from Python backend: {error}"
@@ -1234,6 +1252,20 @@ async fn login(
             AuthState {
                 server_url,
                 token,
+
+                spaces:
+                    if python_result.spaces.is_empty() {
+                        None
+                    } else {
+                        Some(
+                            python_result.spaces.clone(),
+                        )
+                    },
+                projects:
+                    HashMap::new(),
+
+                collections:
+                    HashMap::new(),
             },
         );
     }
@@ -1251,6 +1283,29 @@ async fn login(
                 python_result.error,
         },
     )
+}
+
+fn stop_metadata_backend(
+    state: &AppState,
+) -> Result<(), String> {
+    let metadata = {
+        let mut metadata =
+            state
+                .metadata
+                .lock()
+                .map_err(|_| {
+                    "Failed to access metadata backend."
+                        .to_string()
+                })?;
+
+        metadata.take()
+    };
+
+    if let Some(metadata) = metadata {
+        metadata.stop()?;
+    }
+
+    Ok(())
 }
 
 fn clear_auth_state(
@@ -1272,6 +1327,8 @@ fn clear_auth_state(
             );
         }
     }
+
+    stop_metadata_backend(state)?;
 
     let mut auth = state
         .auth
@@ -1310,98 +1367,446 @@ fn get_auth_state(
         })
 }
 
-#[tauri::command]
-fn get_spaces(
-    app: tauri::AppHandle,
-    state: tauri::State<AppState>,
-) -> Result<SpacesResult, String> {
-    let auth = get_auth_state(&state)?;
+fn cached_spaces(
+    state: &AppState,
+) -> Result<Option<Vec<String>>, String> {
+    let auth =
+        get_auth_state(state)?;
 
-    let payload = serde_json::to_string(&auth).map_err(|error| error.to_string())?;
-
-    let output =
-        backend::run(
-            &app,
-            "spaces",
-            &payload,
-        )?;
-
-    serde_json::from_slice::<SpacesResult>(&output)
-        .map_err(|error| format!("Invalid response from Python backend: {error}"))
+    Ok(auth.spaces)
 }
 
-#[tauri::command]
-fn get_projects(
-    app: tauri::AppHandle,
-    state: tauri::State<AppState>, space: String,
-) -> Result<ProjectsResult, String> {
-    let auth = get_auth_state(&state)?;
+fn cache_spaces(
+    state: &AppState,
+    spaces: Vec<String>,
+) -> Result<(), String> {
+    let mut auth =
+        state
+            .auth
+            .lock()
+            .map_err(|_| {
+                "Failed to access authentication state."
+                    .to_string()
+            })?;
 
-    let request = ProjectsRequest {
-        server_url: auth.server_url,
-        token: auth.token,
+    let auth =
+        auth
+            .as_mut()
+            .ok_or_else(|| {
+                "Not authenticated.".to_string()
+            })?;
+
+    auth.spaces = Some(spaces);
+
+    Ok(())
+}
+
+fn cached_projects(
+    state: &AppState,
+    space: &str,
+) -> Result<Option<Vec<String>>, String> {
+    let auth =
+        state
+            .auth
+            .lock()
+            .map_err(|_| {
+                "Failed to access authentication state."
+                    .to_string()
+            })?;
+
+    let auth =
+        auth
+            .as_ref()
+            .ok_or_else(|| {
+                "Not authenticated.".to_string()
+            })?;
+
+    Ok(
+        auth.projects
+            .get(space)
+            .cloned(),
+    )
+}
+
+fn cache_projects(
+    state: &AppState,
+    space: String,
+    projects: Vec<String>,
+) -> Result<(), String> {
+    let mut auth =
+        state
+            .auth
+            .lock()
+            .map_err(|_| {
+                "Failed to access authentication state."
+                    .to_string()
+            })?;
+
+    let auth =
+        auth
+            .as_mut()
+            .ok_or_else(|| {
+                "Not authenticated.".to_string()
+            })?;
+
+    auth.projects.insert(
         space,
-    };
+        projects,
+    );
 
-    let payload = serde_json::to_string(&request).map_err(|error| error.to_string())?;
+    Ok(())
+}
 
-    let output =
-        backend::run(
-            &app,
-            "projects",
-            &payload,
-        )?;
+fn cached_collections(
+    state: &AppState,
+    space: &str,
+    project: &str,
+) -> Result<Option<Vec<CollectionOption>>, String> {
+    let auth =
+        state
+            .auth
+            .lock()
+            .map_err(|_| {
+                "Failed to access authentication state."
+                    .to_string()
+            })?;
 
-    serde_json::from_slice::<ProjectsResult>(&output)
-        .map_err(|error| format!("Invalid response from Python backend: {error}"))
+    let auth =
+        auth
+            .as_ref()
+            .ok_or_else(|| {
+                "Not authenticated.".to_string()
+            })?;
+
+    Ok(
+        auth.collections
+            .get(&(
+                space.to_string(),
+                project.to_string(),
+            ))
+            .cloned(),
+    )
+}
+
+fn cache_collections(
+    state: &AppState,
+    space: String,
+    project: String,
+    collections: Vec<CollectionOption>,
+) -> Result<(), String> {
+    let mut auth =
+        state
+            .auth
+            .lock()
+            .map_err(|_| {
+                "Failed to access authentication state."
+                    .to_string()
+            })?;
+
+    let auth =
+        auth
+            .as_mut()
+            .ok_or_else(|| {
+                "Not authenticated.".to_string()
+            })?;
+
+    auth.collections.insert(
+        (space, project),
+        collections,
+    );
+
+    Ok(())
+}
+
+fn run_metadata_request(
+    app: &tauri::AppHandle,
+    state: &AppState,
+    command: &str,
+    payload: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let mut metadata =
+        state
+            .metadata
+            .lock()
+            .map_err(|_| {
+                "Failed to access metadata backend."
+                    .to_string()
+            })?;
+
+    if metadata.is_none() {
+        *metadata =
+            Some(
+                backend::start_metadata_backend(
+                    app,
+                )?,
+            );
+    }
+
+    metadata
+        .as_mut()
+        .ok_or_else(|| {
+            "Metadata backend is unavailable."
+                .to_string()
+        })?
+        .request(
+            command,
+            payload,
+        )
 }
 
 #[tauri::command]
-fn get_collections(
+async fn get_spaces(
     app: tauri::AppHandle,
-    state: tauri::State<AppState>,
+    state: tauri::State<'_, AppState>,
+) -> Result<SpacesResult, String> {
+    if let Some(spaces) =
+        cached_spaces(&state)?
+    {
+        return Ok(
+            SpacesResult {
+                success: true,
+                spaces,
+                error: None,
+            },
+        );
+    }
+
+    let backend_app =
+        app.clone();
+
+    let output =
+        tauri::async_runtime::spawn_blocking(
+            move || {
+                let state =
+                    backend_app
+                        .state::<AppState>();
+
+                run_metadata_request(
+                    &backend_app,
+                    &state,
+                    "spaces",
+                    serde_json::json!({}),
+                )
+            },
+        )
+        .await
+        .map_err(|error| {
+            format!(
+                "Spaces worker failed: {error}"
+            )
+        })??;
+
+    let result =
+        serde_json::from_value::<SpacesResult>(
+            output,
+        )
+        .map_err(|error| {
+            format!(
+                "Invalid response from metadata backend: {error}"
+            )
+        })?;
+
+    if result.success {
+        cache_spaces(
+            &state,
+            result.spaces.clone(),
+        )?;
+    }
+
+    Ok(result)
+}
+
+#[tauri::command]
+async fn get_projects(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AppState>,
+    space: String,
+) -> Result<ProjectsResult, String> {
+    if let Some(projects) =
+        cached_projects(
+            &state,
+            &space,
+        )?
+    {
+        return Ok(
+            ProjectsResult {
+                success: true,
+                projects,
+                error: None,
+            },
+        );
+    }
+
+    let backend_app =
+        app.clone();
+
+    let request_space =
+        space.clone();
+
+    let output =
+        tauri::async_runtime::spawn_blocking(
+            move || {
+                let state =
+                    backend_app
+                        .state::<AppState>();
+
+                run_metadata_request(
+                    &backend_app,
+                    &state,
+                    "projects",
+                    serde_json::json!({
+                        "space":
+                            request_space,
+                    }),
+                )
+            },
+        )
+        .await
+        .map_err(|error| {
+            format!(
+                "Projects worker failed: {error}"
+            )
+        })??;
+
+    let result =
+        serde_json::from_value::<ProjectsResult>(
+            output,
+        )
+        .map_err(|error| {
+            format!(
+                "Invalid response from metadata backend: {error}"
+            )
+        })?;
+
+    if result.success {
+        cache_projects(
+            &state,
+            space,
+            result.projects.clone(),
+        )?;
+    }
+
+    Ok(result)
+}
+
+#[tauri::command]
+async fn get_collections(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AppState>,
     space: String,
     project: String,
 ) -> Result<CollectionsResult, String> {
-    let auth = get_auth_state(&state)?;
+    if let Some(collections) =
+        cached_collections(
+            &state,
+            &space,
+            &project,
+        )?
+    {
+        return Ok(
+            CollectionsResult {
+                success: true,
+                collections,
+                error: None,
+            },
+        );
+    }
 
-    let request = CollectionsRequest {
-        server_url: auth.server_url,
-        token: auth.token,
-        space,
-        project,
-    };
+    let backend_app =
+        app.clone();
 
-    let payload = serde_json::to_string(&request).map_err(|error| error.to_string())?;
+    let request_space =
+        space.clone();
+
+    let request_project =
+        project.clone();
 
     let output =
-        backend::run(
-            &app,
-            "collections",
-            &payload,
-        )?;
+        tauri::async_runtime::spawn_blocking(
+            move || {
+                let state =
+                    backend_app
+                        .state::<AppState>();
 
-    serde_json::from_slice::<CollectionsResult>(&output)
-        .map_err(|error| format!("Invalid response from Python backend: {error}"))
+                run_metadata_request(
+                    &backend_app,
+                    &state,
+                    "collections",
+                    serde_json::json!({
+                        "space":
+                            request_space,
+                        "project":
+                            request_project,
+                    }),
+                )
+            },
+        )
+        .await
+        .map_err(|error| {
+            format!(
+                "Collections worker failed: {error}"
+            )
+        })??;
+
+    let result =
+        serde_json::from_value::<CollectionsResult>(
+            output,
+        )
+        .map_err(|error| {
+            format!(
+                "Invalid response from metadata backend: {error}"
+            )
+        })?;
+
+    if result.success {
+        cache_collections(
+            &state,
+            space,
+            project,
+            result.collections.clone(),
+        )?;
+    }
+
+    Ok(result)
 }
 
 #[tauri::command]
-fn get_parsers(
+async fn get_parsers(
     app: tauri::AppHandle,
 ) -> Result<ParsersResult, String> {
-    let output =
-        backend::run(
-            &app,
-            "parsers",
-            "",
-        )?;
+    let backend_app =
+        app.clone();
 
-    serde_json::from_slice::<ParsersResult>(&output)
+    let output =
+        tauri::async_runtime::spawn_blocking(
+            move || {
+                let state =
+                    backend_app
+                        .state::<AppState>();
+
+                run_metadata_request(
+                    &backend_app,
+                    &state,
+                    "parsers",
+                    serde_json::json!({}),
+                )
+            },
+        )
+        .await
         .map_err(|error| {
             format!(
-                "Invalid response from Python backend: {error}"
+                "Parsers worker failed: {error}"
             )
-        })
+        })??;
+
+    serde_json::from_value::<ParsersResult>(
+        output,
+    )
+    .map_err(|error| {
+        format!(
+            "Invalid response from metadata backend: {error}"
+        )
+    })
 }
 
 #[tauri::command]
@@ -1705,6 +2110,11 @@ fn cleanup_processing_on_exit(
     let state =
         app.state::<AppState>();
 
+    let _ =
+        stop_metadata_backend(
+            &state,
+        );
+
     /*
      * First mark the operation as intentionally
      * cancelled. A processing worker that has not
@@ -1789,7 +2199,10 @@ pub fn run() {
                         Mutex::new(
                             None,
                         ),
-
+                    metadata:
+                        Mutex::new(
+                            None,
+                        ),
                     processing:
                         Arc::new(
                             Mutex::new(
@@ -1868,9 +2281,21 @@ mod tests {
                         token:
                             "test-token"
                                 .to_string(),
+                        spaces:
+                            None,
+
+                        projects:
+                            HashMap::new(),
+
+                        collections:
+                            HashMap::new(),
                     },
                 ),
             ),
+            metadata:
+                Mutex::new(
+                    None,
+                ),
             processing: Arc::new(
                 Mutex::new(
                     ProcessingState {
@@ -1880,6 +2305,48 @@ mod tests {
                     },
                 ),
             ),
+        }
+    }
+
+    fn app_state_with_cached_spaces() -> AppState {
+        AppState {
+            auth: Mutex::new(
+                Some(
+                    AuthState {
+                        server_url:
+                            "https://example.org"
+                                .to_string(),
+                        token:
+                            "test-token"
+                                .to_string(),
+                        spaces:
+                            Some(
+                                vec![
+                                    "SPACE_A".to_string(),
+                                    "SPACE_B".to_string(),
+                                ],
+                            ),
+                        projects:
+                            HashMap::new(),
+                        collections:
+                            HashMap::new(),
+                    },
+                ),
+            ),
+            metadata:
+                Mutex::new(
+                    None,
+                ),
+            processing:
+                Arc::new(
+                    Mutex::new(
+                        ProcessingState {
+                            running: false,
+                            cancel_requested: false,
+                            child: None,
+                        },
+                    ),
+                ),
         }
     }
 
@@ -1952,5 +2419,27 @@ mod tests {
             Err(ref error)
                 if error == "Not authenticated."
         ));
+    }
+
+    #[test]
+    fn cached_spaces_are_available_from_auth_state() {
+        let state =
+            app_state_with_cached_spaces();
+
+        let spaces =
+            cached_spaces(&state)
+                .expect(
+                    "cached spaces lookup should succeed",
+                );
+
+        assert_eq!(
+            spaces,
+            Some(
+                vec![
+                    "SPACE_A".to_string(),
+                    "SPACE_B".to_string(),
+                ],
+            ),
+        );
     }
 }
