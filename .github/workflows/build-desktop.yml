@@ -119,6 +119,15 @@ jobs:
           --output
           "checksums/${{ matrix.artifact_name }}-SHA256SUMS.txt"
 
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom/${{ matrix.artifact_name }}-sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
       - name: Upload desktop package
         uses: actions/upload-artifact@v4
         with:
@@ -126,5 +135,6 @@ jobs:
           path: |
             ${{ matrix.artifact_path }}
             checksums/${{ matrix.artifact_name }}-SHA256SUMS.txt
+            sbom/${{ matrix.artifact_name }}-sbom.cdx.json
           if-no-files-found: error
           retention-days: 30
