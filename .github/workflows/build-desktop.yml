@@ -67,6 +67,9 @@ jobs:
       - name: Install Python dependencies
         run: uv sync --locked
 
+      - name: Audit Python dependencies
+        run: uv run pip-audit
+
       - name: Check application version consistency
         run: uv run python scripts/check_version.py
 
