@@ -61,34 +61,62 @@ fn scan_path(path: &Path) -> Result<SourceNode, String> {
     }
 
     if metadata.is_dir() {
-        let mut child_paths: Vec<PathBuf> = fs::read_dir(path)
-            .map_err(|error| {
-                format!(
-                    "Could not read directory '{}': {error}",
-                    path.display(),
+        let mut child_paths: Vec<(PathBuf, bool)> =
+            fs::read_dir(path)
+                .map_err(|error| {
+                    format!(
+                        "Could not read directory '{}': {error}",
+                        path.display(),
+                    )
+                })?
+                .filter_map(Result::ok)
+                .filter_map(
+                    |entry| {
+                        let file_type =
+                            match entry.file_type() {
+                                Ok(file_type) =>
+                                    file_type,
+
+                                Err(error) => {
+                                    eprintln!(
+                                        "Could not inspect '{}': {error}",
+                                        entry.path().display(),
+                                    );
+
+                                    return None;
+                                }
+                            };
+
+                        Some((
+                            entry.path(),
+                            file_type.is_dir(),
+                        ))
+                    },
                 )
-            })?
-            .filter_map(Result::ok)
-            .map(|entry| entry.path())
-            .collect();
+                .collect();
 
-        child_paths.sort_by_key(|path| {
-            (
-                !path.is_dir(),
-                source_name(path).to_lowercase(),
-            )
-        });
+        child_paths.sort_by_key(
+            |(path, is_directory)| {
+                (
+                    !*is_directory,
+                    source_name(path)
+                        .to_lowercase(),
+                )
+            },
+        );
 
-        let mut children = Vec::new();
+        let mut children =
+            Vec::new();
 
-        for child_path in child_paths {
+        for (child_path, _) in child_paths {
             match scan_path(&child_path) {
-                Ok(child) => children.push(child),
+                Ok(child) =>
+                    children.push(child),
 
                 /*
-                 * A single unreadable path should not make the
-                 * complete selected directory unusable.
-                 */
+                * A single unreadable path should not make the
+                * complete selected directory unusable.
+                */
                 Err(error) => {
                     eprintln!("{error}");
                 }
@@ -96,9 +124,17 @@ fn scan_path(path: &Path) -> Result<SourceNode, String> {
         }
 
         return Ok(SourceNode {
-            name: source_name(path),
-            path: path.to_string_lossy().into_owned(),
-            kind: SourceNodeKind::Directory,
+            name:
+                source_name(path),
+
+            path:
+                path
+                    .to_string_lossy()
+                    .into_owned(),
+
+            kind:
+                SourceNodeKind::Directory,
+
             children,
         });
     }
