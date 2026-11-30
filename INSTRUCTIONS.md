@@ -531,7 +531,7 @@ Official Windows/Linux/macOS packages must be produced by
 `.github/workflows/build-desktop.yml`.
 
 Locally built packages are for development and testing only and must not be
-distributed as official OUH releases.fv
+distributed as official OUH releases.
 
 ---
 
