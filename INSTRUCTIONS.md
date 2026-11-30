@@ -429,13 +429,7 @@ AVAILABLE_PARSERS.md
 
 All assets must be attached while the release is still a draft. Once the
 release is published, release immutability prevents its tag and assets from
-being modified or deleted. Add these entries to the release checklist:
-
-```text
-[ ] SHA-256 checksum files attached
-[ ] SBOM files attached
-[ ] AVAILABLE_PARSERS.md attached
-```
+being modified or deleted.
 
 The `.app` artifact may also be retained if useful, but the `.dmg` is the normal
 macOS distribution artifact.
@@ -581,5 +575,11 @@ Before publishing a release:
 [ ] macOS build successful
 [ ] Release notes prepared
 [ ] Correct artifacts attached to GitHub Release
+[ ] GitHub Release published
+[ ] Release notes prepared
+[ ] Correct artifacts attached to GitHub Release
+[ ] SHA-256 checksum files attached
+[ ] SBOM files attached
+[ ] AVAILABLE_PARSERS.md attached
 [ ] GitHub Release published
 ```
