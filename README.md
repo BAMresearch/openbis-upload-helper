@@ -92,3 +92,7 @@ Please use GitHub Issues for:
 - installation or packaging problems.
 
 When reporting a parser request, include representative example data whenever possible.
+
+### Security
+
+Please see [`SECURITY.md`](SECURITY.md) for reporting suspected security vulnerabilities.
