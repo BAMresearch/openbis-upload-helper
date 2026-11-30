@@ -68,4 +68,6 @@ Exported diagnostic logs may contain file paths, destination identifiers, and pa
 
 Production releases should use reproducible locked dependencies, fixed parser versions, reviewed release workflows, code signing where applicable, and platform-native installer trust mechanisms.
 
+Official release binaries must be produced by the repository's GitHub Actions desktop build workflow. Locally built packages are development/test artifacts and must not be distributed as official releases.
+
 Mutable Git branches should not be used as production dependencies.
