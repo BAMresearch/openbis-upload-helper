@@ -54,7 +54,7 @@ use tauri_plugin_shell::{
     ShellExt,
 };
 
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 struct PythonLoginRequest {
     server_url: String,
     username: String,
@@ -62,7 +62,7 @@ struct PythonLoginRequest {
     personal_access_token: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 struct PythonLoginResult {
     success: bool,
     username: Option<String>,
@@ -79,19 +79,16 @@ struct LoginResult {
     error: Option<String>,
 }
 
-#[derive(Clone, Serialize)]
+#[derive(Clone)]
 struct AuthState {
     server_url: String,
     token: String,
 
-    #[serde(skip)]
     spaces: Option<Vec<String>>,
 
-    #[serde(skip)]
     projects:
         HashMap<String, Vec<String>>,
 
-    #[serde(skip)]
     collections:
         HashMap<
             (String, String),
@@ -173,7 +170,7 @@ struct PythonProcessingJob {
 }
 
 
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 struct PythonProcessRequest {
     server_url: String,
     token: String,
