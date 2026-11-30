@@ -119,6 +119,9 @@ jobs:
           --output
           "checksums/${{ matrix.artifact_name }}-SHA256SUMS.txt"
 
+      - name: Create SBOM directory
+        run: uv run python -c "from pathlib import Path; Path('sbom').mkdir(exist_ok=True)"
+
       - name: Generate SBOM
         uses: anchore/sbom-action@v0
         with:
