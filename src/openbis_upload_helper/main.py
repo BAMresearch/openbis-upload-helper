@@ -57,6 +57,7 @@ def main() -> None:
     subparsers.add_parser("collections")
     subparsers.add_parser("parsers")
     subparsers.add_parser("process")
+    subparsers.add_parser("metadata")
 
     args = parser.parse_args()
 
@@ -70,6 +71,11 @@ def main() -> None:
         print('{"message":"Hello from Python"}')
         return
 
+    if args.command == "metadata":
+        from openbis_upload_helper.metadata_server import run_metadata_server
+
+        run_metadata_server()
+        return
     if args.command == "login":
         from openbis_upload_helper.client.openbis import LoginRequest, login
 

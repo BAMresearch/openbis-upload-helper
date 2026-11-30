@@ -107,6 +107,8 @@ struct ProcessingState {
 
 struct AppState {
     auth: Mutex<Option<AuthState>>,
+    metadata:
+        Mutex<Option<backend::MetadataBackend>>,
     processing: Arc<Mutex<ProcessingState>>,
 }
 
@@ -1183,7 +1185,7 @@ async fn login(
 
 
     let payload =
-        serde_json::to_string(
+        serde_json::to_value(
             &request,
         )
         .map_err(
@@ -1196,16 +1198,22 @@ async fn login(
      * performs network requests. Run the blocking
      * Python process away from the Tauri UI thread.
      */
+
     let backend_app =
         app.clone();
 
     let output =
         tauri::async_runtime::spawn_blocking(
             move || {
-                backend::run(
+                let state =
+                    backend_app
+                        .state::<AppState>();
+
+                run_metadata_request(
                     &backend_app,
+                    &state,
                     "login",
-                    &payload,
+                    payload,
                 )
             },
         )
@@ -1225,11 +1233,10 @@ async fn login(
             )
         })?;
 
-
     let python_result =
-        serde_json::from_slice::<
+        serde_json::from_value::<
             PythonLoginResult,
-        >(&output)
+        >(output)
         .map_err(|error| {
             format!(
                 "Invalid response from Python backend: {error}"
@@ -1325,6 +1332,29 @@ fn clear_auth_state(
     Ok(())
 }
 
+fn stop_metadata_backend(
+    state: &AppState,
+) -> Result<(), String> {
+    let metadata = {
+        let mut metadata =
+            state
+                .metadata
+                .lock()
+                .map_err(|_| {
+                    "Failed to access metadata backend."
+                        .to_string()
+                })?;
+
+        metadata.take()
+    };
+
+    if let Some(metadata) = metadata {
+        metadata.stop()?;
+    }
+
+    Ok(())
+}
+
 #[tauri::command]
 fn logout(
     state: tauri::State<AppState>,
@@ -1335,6 +1365,8 @@ fn logout(
 fn get_auth_state(
     state: &AppState,
 ) -> Result<AuthState, String> {
+    stop_metadata_backend(state)?;
+
     let auth = state
         .auth
         .lock()
@@ -1474,6 +1506,42 @@ fn cache_collections(
     );
 
     Ok(())
+}
+
+fn run_metadata_request(
+    app: &tauri::AppHandle,
+    state: &AppState,
+    command: &str,
+    payload: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let mut metadata =
+        state
+            .metadata
+            .lock()
+            .map_err(|_| {
+                "Failed to access metadata backend."
+                    .to_string()
+            })?;
+
+    if metadata.is_none() {
+        *metadata =
+            Some(
+                backend::start_metadata_backend(
+                    app,
+                )?,
+            );
+    }
+
+    metadata
+        .as_mut()
+        .ok_or_else(|| {
+            "Metadata backend is unavailable."
+                .to_string()
+        })?
+        .request(
+            command,
+            payload,
+        )
 }
 
 #[tauri::command]
@@ -2016,6 +2084,11 @@ fn cleanup_processing_on_exit(
     let state =
         app.state::<AppState>();
 
+    let _ =
+        stop_metadata_backend(
+            &state,
+        );
+
     /*
      * First mark the operation as intentionally
      * cancelled. A processing worker that has not
@@ -2100,7 +2173,10 @@ pub fn run() {
                         Mutex::new(
                             None,
                         ),
-
+                    metadata:
+                        Mutex::new(
+                            None,
+                        ),
                     processing:
                         Arc::new(
                             Mutex::new(
@@ -2190,6 +2266,10 @@ mod tests {
                     },
                 ),
             ),
+            metadata:
+                Mutex::new(
+                    None,
+                ),
             processing: Arc::new(
                 Mutex::new(
                     ProcessingState {
@@ -2227,6 +2307,10 @@ mod tests {
                     },
                 ),
             ),
+            metadata:
+                Mutex::new(
+                    None,
+                ),
             processing:
                 Arc::new(
                     Mutex::new(
