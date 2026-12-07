@@ -9,12 +9,6 @@ dependencies = [
     "pybis>=1.37.5",
     "pydantic>=2.13.5",
     "requests>=2.32",
-    "openbis-parser-example>=1.0.1",
-    "bruker-powderxrd-parser>=1.0.0",
-    "sigmabam2openbis>=1.0.0",
-    "openbis-parser-tofsims>=1.0.5",
-    "creep-test-parser>=1.0.0",
-    "openbis-instrument-data-readers>=1.0.0"
 ]
 
 [dependency-groups]
@@ -22,6 +16,16 @@ dev = [
     "pyinstaller>=6.22.2",
     "ruff>=0.16.6",
     "pip-audit>=2.10.1",
+]
+
+[project.optional-dependencies]
+parsers = [
+    "openbis-parser-example>=1.0.1",
+    "bruker-powderxrd-parser>=1.0.0",
+    "sigmabam2openbis>=1.0.0",
+    "openbis-parser-tofsims>=1.0.5",
+    "creep-test-parser>=1.0.0",
+    "openbis-instrument-data-readers>=1.0.0",
 ]
 
 [project.scripts]

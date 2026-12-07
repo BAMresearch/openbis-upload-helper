@@ -901,14 +901,18 @@ version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "bam-masterdata" },
+    { name = "pybis" },
+    { name = "pydantic" },
+    { name = "requests" },
+]
+
+[package.optional-dependencies]
+parsers = [
     { name = "bruker-powderxrd-parser" },
     { name = "creep-test-parser" },
     { name = "openbis-instrument-data-readers" },
     { name = "openbis-parser-example" },
     { name = "openbis-parser-tofsims" },
-    { name = "pybis" },
-    { name = "pydantic" },
-    { name = "requests" },
     { name = "sigmabam2openbis" },
 ]
 
@@ -922,16 +926,17 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "bam-masterdata", specifier = ">=0.15.0" },
-    { name = "bruker-powderxrd-parser", specifier = ">=1.0.0" },
-    { name = "creep-test-parser", specifier = ">=1.0.0" },
-    { name = "openbis-instrument-data-readers", specifier = ">=1.0.0" },
-    { name = "openbis-parser-example", specifier = ">=1.0.1" },
-    { name = "openbis-parser-tofsims", specifier = ">=1.0.5" },
+    { name = "bruker-powderxrd-parser", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
+    { name = "creep-test-parser", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
+    { name = "openbis-instrument-data-readers", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
+    { name = "openbis-parser-example", marker = "extra == 'parsers'", specifier = ">=1.0.1" },
+    { name = "openbis-parser-tofsims", marker = "extra == 'parsers'", specifier = ">=1.0.5" },
     { name = "pybis", specifier = ">=1.37.5" },
     { name = "pydantic", specifier = ">=2.13.5" },
     { name = "requests", specifier = ">=2.32" },
-    { name = "sigmabam2openbis", specifier = ">=1.0.0" },
+    { name = "sigmabam2openbis", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
 ]
+provides-extras = ["parsers"]
 
 [package.metadata.requires-dev]
 dev = [
