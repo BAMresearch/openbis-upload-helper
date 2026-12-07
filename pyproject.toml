@@ -15,7 +15,7 @@ dependencies = [
     "openbis-parser-tofsims>=1.0.5",
     "creep-test-parser>=1.0.0",
     "openbis-instrument-data-readers>=1.0.0",
-    "drmd-parser>=1.0,0"
+    "drmd-parser>=1.0.0"
 ]
 
 [dependency-groups]
