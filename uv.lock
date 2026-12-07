@@ -36,7 +36,7 @@ wheels = [
 
 [[package]]
 name = "bam-masterdata"
-version = "0.15.0"
+version = "0.19.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -50,9 +50,9 @@ dependencies = [
     { name = "rdflib" },
     { name = "structlog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f7/8b/5099aa2a3077cd9a651551768017b6f6189438f0eb159c7180ebdc71a435/bam_masterdata-0.15.0.tar.gz", hash = "sha256:959072425f4176d3bfd0d47e5bf4991b11152c3be27fea623d9238f25bd2e2ca", size = 2359784, upload-time = "2026-10-19T12:53:44.005Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a6/16/78e1e2c86f046b20d5d2e57c6acdce7e74f05feb422c162ebbee2185cf30/bam_masterdata-0.19.0.tar.gz", hash = "sha256:4a9dd71045326d8f1951c351ce413fa9106cff55f61a4334be84ac67d1151ccf", size = 2737716, upload-time = "2026-11-25T08:59:15.228Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/12/14a4699b41d330607bd12321e8767ee70c152cef4fea114b1e01d3245afd/bam_masterdata-0.15.0-py3-none-any.whl", hash = "sha256:5eaec6626bbe88d62440f65145c0a740ca52a8300b15197a612d819fd5e8cc6d", size = 558536, upload-time = "2026-10-19T12:53:42.41Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/28/b35510760ba03773b654ce2e00715b65926e3588baebdc6a79cb8eed8552/bam_masterdata-0.19.0-py3-none-any.whl", hash = "sha256:e59298cb3231172aa97e98a126cc84db8efdb5133a105a0af8cf87995bfca85f", size = 656249, upload-time = "2026-11-25T08:59:13.352Z" },
 ]
 
 [[package]]
@@ -66,15 +66,15 @@ wheels = [
 
 [[package]]
 name = "bruker-powderxrd-parser"
-version = "1.0.0"
+version = "1.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bam-masterdata" },
     { name = "matplotlib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/5c/33ae1f18fbc28b8292abb6c14664b789107a2a6c37fbd7a0eaab4ab5a1e7/bruker_powderxrd_parser-1.0.0.tar.gz", hash = "sha256:f89cc7d17544c33695deed81f01eb96fce93496c0d9bbbecb087d7aaacbdb13e", size = 985312, upload-time = "2026-10-22T09:46:59.708Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8e/ac/d4d2763c73d569d0346f1ae449a8cb2a5cce3e09a8bc77b0276eb82600c6/bruker_powderxrd_parser-1.0.1.tar.gz", hash = "sha256:14c7a8be15448e7a83df96d7946377ceaa2023b2f7bb5a61264dc6a909a270fd", size = 985311, upload-time = "2026-12-07T19:07:58.308Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8f/cb/4f53a4c564f35e82eea208814a6d6b27ef9c28b1b5a0a3d599d6226ad7d2/bruker_powderxrd_parser-1.0.0-py3-none-any.whl", hash = "sha256:977caa950aeb3345d1f897416354a8e12e0d87b0ad658259c23910da4289fcca", size = 16264, upload-time = "2026-10-22T09:46:58.08Z" },
+    { url = "https://files.pythonhosted.org/packages/54/b4/d268447e51fb80756ffa23a9cb34ce4e860ae545facc9c0aad59a6896ab5/bruker_powderxrd_parser-1.0.1-py3-none-any.whl", hash = "sha256:b5107a33bd7d241014d87b8f68884238c727a6aa152e0103c9bc8acf6a1782f5", size = 16265, upload-time = "2026-12-07T19:07:56.735Z" },
 ]
 
 [[package]]
@@ -284,14 +284,16 @@ wheels = [
 
 [[package]]
 name = "creep-test-parser"
-version = "1.0.0"
+version = "1.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bam-masterdata" },
+    { name = "openpyxl" },
+    { name = "pandas" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/29/1a/b2b730f997c8be7d907a7b593b818e39b010aae77b086f9186a9ffb6b3ee/creep_test_parser-1.0.0.tar.gz", hash = "sha256:728f791ef864ed0a975db2e7c85fef80b40df1e211dc186ddb1c53109ed24904", size = 82186, upload-time = "2026-10-22T09:50:54.733Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d3/87/c335367cad9286deeb8e955d50e2b1762470fb8b659e27b5cf02b0f680bc/creep_test_parser-1.0.1.tar.gz", hash = "sha256:86c91a29aeedf62a2bbabc58be0fa79e13e9d39b6b7d7912ee769764328228d1", size = 82235, upload-time = "2026-12-07T19:09:06.832Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/84/5d/cae03039870056f2d945a47ff1d4238a2ab1789e38547c64c00c93bb1cfb/creep_test_parser-1.0.0-py3-none-any.whl", hash = "sha256:997f5827f2915d6a031cbf2bfff35adcbae8dbe803c6956c17c25e94bfcf8955", size = 13191, upload-time = "2026-10-22T09:50:53.433Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/92/25ba8c03c5ba5e9b3f5b3c9bfe7247dbe5af9d500459258d08121bbbce47/creep_test_parser-1.0.1-py3-none-any.whl", hash = "sha256:ce167171ca29ad251e1540521220b8a10826296117a3eca84bd8018060800770", size = 13206, upload-time = "2026-12-07T19:09:05.731Z" },
 ]
 
 [[package]]
@@ -334,6 +336,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
+]
+
+[[package]]
+name = "drmd-parser"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "bam-masterdata" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/20/49/4117d3912df87da0d37f087dbb788018984dfa01c6e411238c3d6d7055e3/drmd_parser-1.0.0.tar.gz", hash = "sha256:4c05c6f7296eab8ac7f7f27c8ebba3986ddfd2a4dbc3f774a4ffacbbe1b87ccf", size = 69383, upload-time = "2026-12-07T14:11:49.547Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/30/39/b5c44ff08fa1645eef042e7d905a797e2570d09b531914d301adb749dbed/drmd_parser-1.0.0-py3-none-any.whl", hash = "sha256:eefbc4213c2050c1ab924a0db32c3de28a6339c550ca7429d78008ccc2febc63", size = 42127, upload-time = "2026-12-07T14:11:48.493Z" },
 ]
 
 [[package]]
@@ -858,41 +872,43 @@ wheels = [
 
 [[package]]
 name = "openbis-instrument-data-readers"
-version = "1.0.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "bam-masterdata" },
-    { name = "nmrglue" },
-    { name = "numpy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/48/f4/1f02f08b0291c46007e8b9bfc0eda8930073eadf2f3da3872b4db2e25790/openbis_instrument_data_readers-1.0.0.tar.gz", hash = "sha256:f846bacc3c412a577e384c0373b6e3a3792bf1ab90cda9a4dbb4297e611a2879", size = 83280, upload-time = "2026-10-22T10:12:36.442Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/54/54/7f3646f63506ad4d249a9e21c6bcd4645bdc99fcb12ee5d73c54c65a2b14/openbis_instrument_data_readers-1.0.0-py3-none-any.whl", hash = "sha256:6f242a44813e525ea503e52092ef4988fb6a4eb48f3a6bffe3aa654dd393b16f", size = 36720, upload-time = "2026-10-22T10:12:35.052Z" },
-]
-
-[[package]]
-name = "openbis-parser-example"
 version = "1.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bam-masterdata" },
+    { name = "h5py" },
+    { name = "nmrglue" },
+    { name = "numpy" },
+    { name = "structlog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/02/2e/465937373577c45866c0829383ffdcea015d2e01abfe6bc8a250017f3cfc/openbis_parser_example-1.0.1.tar.gz", hash = "sha256:75a1384df3f658c3ab2be285e70b8a64c4ce50b965327a5b5a6961ee44e1c52c", size = 64466, upload-time = "2026-10-22T09:46:17.786Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e6/9d/bf6ef8007008a33fbcf28738608e150fd1a9d7e129e4f19972ba9f5d160b/openbis_instrument_data_readers-1.0.1.tar.gz", hash = "sha256:a6ac396f522af34e90ae08de9b3f7748f232fc1840c68422e492a0c1cd6f1ac9", size = 83334, upload-time = "2026-12-07T19:12:23.403Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ad/ae/0306521a5987f47d22b9019200ba33a5e716ba5ffeb5fbdbe41ff46f0ffd/openbis_parser_example-1.0.1-py3-none-any.whl", hash = "sha256:b8bdd63d91bbbe0ba4b2b1175cca0a65c54dbf5ff793f536dc894773c8101f51", size = 12576, upload-time = "2026-10-22T09:46:16.417Z" },
+    { url = "https://files.pythonhosted.org/packages/82/46/855731308cf145bc4666cecde6b151d074a443f965164445a625a0ef6b07/openbis_instrument_data_readers-1.0.1-py3-none-any.whl", hash = "sha256:806a7fbd83bb947cf54761a011a4d7bcc02b6779278c5e939b114bf81c09d418", size = 36747, upload-time = "2026-12-07T19:12:22.229Z" },
+]
+
+[[package]]
+name = "openbis-parser-example"
+version = "1.0.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "bam-masterdata" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d2/b2/b0126df7a04e69b244133f7abe817ac6d0108945d807525131ee2db40be1/openbis_parser_example-1.0.2.tar.gz", hash = "sha256:556a6e52dfa07c2a0d6477482b25c547e8924ea91b5c65eb9ae8b56d78f6f6e6", size = 64452, upload-time = "2026-12-07T18:13:28.632Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8c/0d/6c7343df4362e2c900959c8a7350b672edb8b662c97e72c0bde1d426bb66/openbis_parser_example-1.0.2-py3-none-any.whl", hash = "sha256:4efeba671c6e86fdb9df81fce8b433758462c526e3c1bf564425c51c9613bbea", size = 12579, upload-time = "2026-12-07T18:13:27.474Z" },
 ]
 
 [[package]]
 name = "openbis-parser-tofsims"
-version = "1.0.5"
+version = "1.0.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bam-masterdata" },
     { name = "pyspm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a2/50/a060ecbf1dcd3e6e8d4cd81ac6e8aedbfab02353958783d7b80bec513931/openbis_parser_tofsims-1.0.5.tar.gz", hash = "sha256:e44e8ea8cd0e5a9359a25e5dae7953369ffa753760b6f8919c3830eb15dfaaf6", size = 104024, upload-time = "2026-10-23T19:22:50.443Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/25/df/1ef16410527a8655a656dc97b885f0b829f6270573c23c5123b613b5da75/openbis_parser_tofsims-1.0.6.tar.gz", hash = "sha256:0f53228a500cb1d2470513681e28a395d64830c7c5084207477119d7f3c803e3", size = 178206, upload-time = "2026-12-07T19:08:53.949Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/e9/b31f2a7a98b42b01abfceff243aae036b0d95a6613741c4df83a43421b53/openbis_parser_tofsims-1.0.5-py3-none-any.whl", hash = "sha256:74ad11c558237f9597f4a64fefa501ffa662f70e80381352f1ec90cd76ccb59b", size = 19523, upload-time = "2026-10-23T19:22:48.906Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/00/3615750085b7e08747027f928e05febc2d8e6e967d1d04557ca3867209e9/openbis_parser_tofsims-1.0.6-py3-none-any.whl", hash = "sha256:4454db28a1b3bf4d0d59cfd10df164a85a64b7b71c83b8928ac5a34248ebe825", size = 19528, upload-time = "2026-12-07T19:08:52.843Z" },
 ]
 
 [[package]]
@@ -901,14 +917,19 @@ version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "bam-masterdata" },
-    { name = "bruker-powderxrd-parser" },
-    { name = "creep-test-parser" },
-    { name = "openbis-instrument-data-readers" },
-    { name = "openbis-parser-example" },
-    { name = "openbis-parser-tofsims" },
     { name = "pybis" },
     { name = "pydantic" },
     { name = "requests" },
+]
+
+[package.optional-dependencies]
+parsers = [
+    { name = "bruker-powderxrd-parser" },
+    { name = "creep-test-parser" },
+    { name = "drmd-parser" },
+    { name = "openbis-instrument-data-readers" },
+    { name = "openbis-parser-example" },
+    { name = "openbis-parser-tofsims" },
     { name = "sigmabam2openbis" },
 ]
 
@@ -922,16 +943,18 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "bam-masterdata", specifier = ">=0.15.0" },
-    { name = "bruker-powderxrd-parser", specifier = ">=1.0.0" },
-    { name = "creep-test-parser", specifier = ">=1.0.0" },
-    { name = "openbis-instrument-data-readers", specifier = ">=1.0.0" },
-    { name = "openbis-parser-example", specifier = ">=1.0.1" },
-    { name = "openbis-parser-tofsims", specifier = ">=1.0.5" },
+    { name = "bruker-powderxrd-parser", marker = "extra == 'parsers'", specifier = ">=1.0.1" },
+    { name = "creep-test-parser", marker = "extra == 'parsers'", specifier = ">=1.0.1" },
+    { name = "drmd-parser", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
+    { name = "openbis-instrument-data-readers", marker = "extra == 'parsers'", specifier = ">=1.0.1" },
+    { name = "openbis-parser-example", marker = "extra == 'parsers'", specifier = ">=1.0.2" },
+    { name = "openbis-parser-tofsims", marker = "extra == 'parsers'", specifier = ">=1.0.6" },
     { name = "pybis", specifier = ">=1.37.5" },
     { name = "pydantic", specifier = ">=2.13.5" },
     { name = "requests", specifier = ">=2.32" },
-    { name = "sigmabam2openbis", specifier = ">=1.0.0" },
+    { name = "sigmabam2openbis", marker = "extra == 'parsers'", specifier = ">=1.0.1" },
 ]
+provides-extras = ["parsers"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1631,16 +1654,17 @@ wheels = [
 
 [[package]]
 name = "sigmabam2openbis"
-version = "1.0.0"
+version = "1.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bam-masterdata" },
+    { name = "openpyxl" },
     { name = "pandas" },
     { name = "pybis" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7b/a1/da2443f683104a6ac5bd750b69ea8a115e974a706f82f153b36e0670ecce/sigmabam2openbis-1.0.0.tar.gz", hash = "sha256:91783628e4ceb53650d65554b3aaab568e4e603218c40d800eb6096e6639fc57", size = 392905, upload-time = "2026-10-22T09:47:52.47Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4b/e9/3f553b0c9ad4180b72843d09ef73b11b97f1cd5d1f2ec6d83ff324f0c276/sigmabam2openbis-1.0.1.tar.gz", hash = "sha256:240306019387754db6848c999b8843194b41e6af1ac8d7a7766587c54e2fca0f", size = 392915, upload-time = "2026-12-07T19:08:19.018Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/21/7e/1f6a2a72a37e1de292fb5c78a1c4330eb3cee9637c9575924659e48eff6a/sigmabam2openbis-1.0.0-py3-none-any.whl", hash = "sha256:6a31be4904de10ace9e9a291ee6bd65ef98d5c152cf93ef552ab44dd2e99174f", size = 9961, upload-time = "2026-10-22T09:47:51.186Z" },
+    { url = "https://files.pythonhosted.org/packages/62/1b/7d6cd49dba72780eea2b68f364aba0f5d4695ede912a2c0a596565849ba8/sigmabam2openbis-1.0.1-py3-none-any.whl", hash = "sha256:7f130f59550d280d2e7a3b23c3597247cefae2bfe5c3127d105aefbdaa055d95", size = 9966, upload-time = "2026-12-07T19:08:17.026Z" },
 ]
 
 [[package]]

@@ -50,9 +50,18 @@ def parser_build_arguments() -> list[str]:
     arguments: list[str] = []
     seen: set[tuple[str, str]] = set()
 
-    entry_points = metadata.entry_points(
-        group=PARSER_ENTRY_POINT_GROUP,
+    entry_points = list(
+        metadata.entry_points(
+            group=PARSER_ENTRY_POINT_GROUP,
+        )
     )
+
+    if not entry_points:
+        raise RuntimeError(
+            "No parser plugins are installed. Install the parser extra before "
+            "building the desktop sidecar:\n"
+            "\tuv sync --locked --extra parsers"
+        )
 
     for entry_point in entry_points:
         distribution = entry_point.dist

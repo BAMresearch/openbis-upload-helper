@@ -37,9 +37,19 @@ A parser knows how to interpret a specific file or folder structure and can:
 - create the required openBIS objects,
 - upload associated files as datasets.
 
-Parsers are discovered through Python entry points and are bundled into each application release.
+Parsers are discovered through Python entry points registered under `bam.parsers`.
 
-The current production application therefore ships with a fixed parser set. Users do not install parsers separately.
+Official desktop releases bundle a fixed, reviewed parser set. Desktop users do
+not install parsers separately.
+
+Python and development installations can use:
+
+- the core application without parsers;
+- the complete supported parser set through the `parsers` extra;
+- one independently installed parser package.
+
+See [`docs/parser-installation.md`](docs/parser-installation.md) for the
+installation commands and packaging rules.
 
 If support for a new format or workflow is needed, please open a GitHub issue describing:
 

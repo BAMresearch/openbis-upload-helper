@@ -30,6 +30,20 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Verify minimal installation has no parsers
+        run: |
+          uv run python - <<'PY'
+          from openbis_upload_helper.parsers.registry import list_parsers
+
+          result = list_parsers()
+
+          assert result.success, result.error
+          assert not result.parsers, (
+              f"Minimal installation unexpectedly discovered parsers: "
+              f"{[parser.id for parser in result.parsers]}"
+          )
+          PY
+
       - name: Audit Python dependencies
         run: uv run pip-audit
 
@@ -95,7 +109,7 @@ jobs:
         run: uv python install 3.14
 
       - name: Install Python dependencies
-        run: uv sync --locked
+        run: uv sync --locked --extra parsers
 
       - name: Build Python sidecar
         run: uv run python scripts/build_sidecar.py

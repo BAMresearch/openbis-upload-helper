@@ -3,5 +3,22 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Europe/Berlin"
+
+    # Avoid adopting a release immediately after publication.
+    cooldown:
+      default-days: 7
+
+    # Additional protection if grouping cannot be applied.
+    open-pull-requests-limit: 2
+
+    # Put all routine GitHub Actions updates into one weekly PR.
+    groups:
+      github-actions:
+        patterns:
+          - "*"

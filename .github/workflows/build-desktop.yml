@@ -68,7 +68,7 @@ jobs:
         run: uv python install 3.14
 
       - name: Install Python dependencies
-        run: uv sync --locked
+        run: uv sync --locked --extra parsers
 
       - name: Audit Python dependencies
         run: uv run pip-audit
