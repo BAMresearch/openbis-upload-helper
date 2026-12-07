@@ -68,8 +68,20 @@ Only concrete file paths are sent to Python.
 
 ## Production packaging
 
-The first production release should bundle a known, fixed set of parser distributions with the Python sidecar.
+Official desktop releases bundle the known parser distributions declared in the
+`parsers` optional dependency in `pyproject.toml`.
 
-Dynamic installation of arbitrary third-party parsers is intentionally deferred. A fixed parser set improves reproducibility, supportability, and security.
+The desktop, parser-documentation and sidecar CI workflows install this extra
+before building their artifacts.
 
-When a parser package is bundled into a frozen Python executable, its Python entry-point metadata must remain discoverable. The production build should include a parser-discovery smoke test.
+Dynamic installation of arbitrary third-party parsers into an already packaged
+desktop application is not supported. A fixed production parser set improves
+reproducibility, supportability and security.
+
+Python developers can use a minimal installation, install the complete
+`parsers` extra, or install an individual parser distribution. See
+[`parser-installation.md`](parser-installation.md).
+
+When parser packages are bundled into the frozen Python executable, their
+Python entry-point metadata must remain discoverable. The sidecar build verifies
+that the packaged parser IDs match those discovered in the build environment.

@@ -61,9 +61,21 @@ Local development requires:
 Install the project dependencies with:
 
 ```bash
-uv sync --locked
+uv sync --locked --extra parsers
 pnpm install --frozen-lockfile
 ```
+
+The `parsers` extra installs the complete parser set used by desktop releases.
+
+For development that does not require parser processing, the minimal Python
+environment can instead be installed with:
+
+```bash
+uv sync --locked
+```
+
+See [parser-installation.md](docs/parser-installation.md) for minimal,
+complete and individual-parser installations.
 
 On Linux, Tauri additionally requires the relevant WebKit/system development
 packages.
@@ -81,8 +93,12 @@ pnpm tauri dev
 In development mode, Tauri starts the frontend and uses the local Python
 environment rather than the packaged production sidecar.
 
-The development machine therefore needs the Python dependencies installed with
-`uv sync`.
+For normal end-to-end development, install the Python dependencies and supported
+parser set with:
+
+```bash
+uv sync --locked --extra parsers
+```
 
 ---
 
@@ -108,6 +124,13 @@ The normal CI intentionally does **not** build desktop installers.
 ## 5. Python production sidecar
 
 The production application embeds the Python backend as a standalone executable.
+
+Install the complete supported parser set before building the production
+sidecar:
+
+```bash
+uv sync --locked --extra parsers
+```
 
 Build it with:
 
@@ -505,21 +528,37 @@ In production:
 
 ## 16. Parser dependencies
 
-The v1 application ships a fixed parser dependency set.
+Parser implementations are optional Python dependencies declared under the
+`parsers` extra in `pyproject.toml`.
 
-Parser plugins are discovered through Python entry points.
+The minimal core environment is installed with:
 
-Adding or updating a parser therefore requires:
+```bash
+uv sync --locked
+```
 
-1. changing the relevant dependency in `pyproject.toml`,
-2. refreshing `uv.lock`,
-3. ensuring `scripts/build_sidecar.py` collects any package/metadata needed by
-   PyInstaller,
-4. rebuilding and validating the frozen Python sidecar,
+The complete parser set used by desktop releases is installed with:
+
+```bash
+uv sync --locked --extra parsers
+```
+
+Parser plugins are discovered dynamically through Python entry points under
+bam.parsers. The production sidecar build fails if no parser plugins are
+installed and verifies that the frozen executable discovers the same parser IDs
+as the build environment.
+
+Adding or updating a parser in desktop releases requires:
+1. changing the parsers extra in pyproject.toml;
+2. refreshing uv.lock;
+3. verifying parser discovery;
+4. rebuilding and validating the frozen Python sidecar;
 5. producing new desktop packages.
+Python developers may install individual parser distributions. Runtime
+installation of arbitrary parser plugins into an already packaged desktop
+application is not supported.
 
-Runtime installation of arbitrary parser plugins is intentionally not part of
-v1.
+See [parser-installation.md](docs/parser-installation.md) for details.
 
 ---
 
@@ -528,7 +567,7 @@ v1.
 If production code or dependencies change:
 
 ```bash
-uv sync --locked
+uv sync --locked --extra parsers
 pnpm install --frozen-lockfile
 ```
 

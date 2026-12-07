@@ -27,7 +27,7 @@ The repository uses:
 - Vite
 - Tauri 2
 - Rust
-- Python >= 3.12
+- Python >= 3.14
 - `uv`
 - `pybis`
 - Pydantic
@@ -88,7 +88,7 @@ rustup default stable
 
 ## 4. Python and uv
 
-The project currently requires Python 3.12 or newer.
+The project currently requires Python 3.14 or newer.
 
 Verify:
 
@@ -132,8 +132,7 @@ tauri  -> tauri
 From the repository root, create a virtual environment:
 
 ```bash
-uv venv
-uv sync --all-extras
+uv sync --locked --extra parsers
 ```
 
 This installs the Python project and its dependencies, including:
@@ -364,7 +363,7 @@ uv --version
 Python dependencies:
 
 ```bash
-uv sync
+uv sync --locked --extra parsers
 ```
 
 ## 16. Common issues
@@ -464,7 +463,7 @@ Terminal 2 — application:
 
 ```bash
 cd ~/openbis-upload-helper
-uv sync
+uv sync --locked --extra parsers
 pnpm install
 pnpm tauri dev
 ```
