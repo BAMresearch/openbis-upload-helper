@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = ROOT / "pyproject.toml"
 PACKAGE_JSON = ROOT / "package.json"
 TAURI_CONFIG = ROOT / "src-tauri" / "tauri.conf.json"
+CARGO_TOML = ROOT / "src-tauri" / "Cargo.toml"
 
 
 def read_versions() -> dict[str, str]:
@@ -22,10 +23,14 @@ def read_versions() -> dict[str, str]:
     with TAURI_CONFIG.open(encoding="utf-8") as file:
         tauri_config = json.load(file)
 
+    with CARGO_TOML.open("rb") as file:
+        cargo_toml = tomllib.load(file)
+
     return {
         "pyproject.toml": pyproject["project"]["version"],
         "package.json": package_json["version"],
         "src-tauri/tauri.conf.json": tauri_config["version"],
+        "Cargo.toml": cargo_toml["package"]["version"],
     }
 
 
