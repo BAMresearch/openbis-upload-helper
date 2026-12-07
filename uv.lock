@@ -36,7 +36,7 @@ wheels = [
 
 [[package]]
 name = "bam-masterdata"
-version = "0.15.0"
+version = "0.19.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -50,9 +50,9 @@ dependencies = [
     { name = "rdflib" },
     { name = "structlog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f7/8b/5099aa2a3077cd9a651551768017b6f6189438f0eb159c7180ebdc71a435/bam_masterdata-0.15.0.tar.gz", hash = "sha256:959072425f4176d3bfd0d47e5bf4991b11152c3be27fea623d9238f25bd2e2ca", size = 2359784, upload-time = "2026-10-19T12:53:44.005Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a6/16/78e1e2c86f046b20d5d2e57c6acdce7e74f05feb422c162ebbee2185cf30/bam_masterdata-0.19.0.tar.gz", hash = "sha256:4a9dd71045326d8f1951c351ce413fa9106cff55f61a4334be84ac67d1151ccf", size = 2737716, upload-time = "2026-11-25T08:59:15.228Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/12/14a4699b41d330607bd12321e8767ee70c152cef4fea114b1e01d3245afd/bam_masterdata-0.15.0-py3-none-any.whl", hash = "sha256:5eaec6626bbe88d62440f65145c0a740ca52a8300b15197a612d819fd5e8cc6d", size = 558536, upload-time = "2026-10-19T12:53:42.41Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/28/b35510760ba03773b654ce2e00715b65926e3588baebdc6a79cb8eed8552/bam_masterdata-0.19.0-py3-none-any.whl", hash = "sha256:e59298cb3231172aa97e98a126cc84db8efdb5133a105a0af8cf87995bfca85f", size = 656249, upload-time = "2026-11-25T08:59:13.352Z" },
 ]
 
 [[package]]
@@ -334,6 +334,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
+]
+
+[[package]]
+name = "drmd-parser"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "bam-masterdata" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/20/49/4117d3912df87da0d37f087dbb788018984dfa01c6e411238c3d6d7055e3/drmd_parser-1.0.0.tar.gz", hash = "sha256:4c05c6f7296eab8ac7f7f27c8ebba3986ddfd2a4dbc3f774a4ffacbbe1b87ccf", size = 69383, upload-time = "2026-12-07T14:11:49.547Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/30/39/b5c44ff08fa1645eef042e7d905a797e2570d09b531914d301adb749dbed/drmd_parser-1.0.0-py3-none-any.whl", hash = "sha256:eefbc4213c2050c1ab924a0db32c3de28a6339c550ca7429d78008ccc2febc63", size = 42127, upload-time = "2026-12-07T14:11:48.493Z" },
 ]
 
 [[package]]
@@ -910,6 +922,7 @@ dependencies = [
 parsers = [
     { name = "bruker-powderxrd-parser" },
     { name = "creep-test-parser" },
+    { name = "drmd-parser" },
     { name = "openbis-instrument-data-readers" },
     { name = "openbis-parser-example" },
     { name = "openbis-parser-tofsims" },
@@ -928,6 +941,7 @@ requires-dist = [
     { name = "bam-masterdata", specifier = ">=0.15.0" },
     { name = "bruker-powderxrd-parser", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
     { name = "creep-test-parser", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
+    { name = "drmd-parser", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
     { name = "openbis-instrument-data-readers", marker = "extra == 'parsers'", specifier = ">=1.0.0" },
     { name = "openbis-parser-example", marker = "extra == 'parsers'", specifier = ">=1.0.1" },
     { name = "openbis-parser-tofsims", marker = "extra == 'parsers'", specifier = ">=1.0.5" },
